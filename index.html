@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Abdullah Alnashef | Project 2 Portfolio (IPP 1) - Live Machine Data in XR</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4c81'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='800' fill='white'%3EAA%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -88,21 +89,28 @@
       font-size: 13.5px;
       font-weight: 500;
     }
-    .nav-links a { color: var(--ink-muted); padding: 4px 2px; transition: color 0.15s ease; }
-    .nav-links a:hover, .nav-links a.active { color: var(--primary); text-decoration: none; font-weight: 600; }
-    .print-btn {
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 7px;
-      padding: 6px 12px;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+    .nav-links a {
+      color: var(--ink-muted);
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
-    .print-btn:hover { background: #0c3d69; transform: translateY(-1px); }
+    .nav-links a:hover { color: var(--primary); text-decoration: none; }
+    .nav-links a.active {
+      color: var(--primary);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+    }
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--primary), #0ea5e9, var(--teal));
+      transition: width 0.08s linear;
+    }
 
     /* Layout Container */
     .container {
@@ -171,6 +179,11 @@
       border-radius: var(--radius);
       padding: 16px 18px;
       box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
     .kpi-value {
       font-size: 24px;
@@ -696,7 +709,7 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .topbar, .sprint-controls, .evo-jump, .copy-btn, .lightbox { display: none !important; }
+      .topbar, .scroll-progress, .sprint-controls, .evo-jump, .copy-btn, .lightbox { display: none !important; }
       .sprint-group.hidden { display: block !important; }
       .container { max-width: 100%; padding: 0; }
       .hero { box-shadow: none; padding: 20px 22px; margin-bottom: 14px; }
@@ -732,6 +745,8 @@
 </head>
 <body>
 
+  <div class="scroll-progress" id="scroll-progress"></div>
+
   <nav class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -739,14 +754,13 @@
         Abdullah Alnashef · Project 2 Portfolio (IPP 1)
       </div>
       <div class="nav-links">
-        <a href="#overview">Overview</a>
+        <a href="#overview" class="active">Overview</a>
         <a href="#contributions">Contribution Log</a>
         <a href="#sprint-1">Sprint 1</a>
         <a href="#sprint-2">Sprint 2</a>
         <a href="#sprint-3">Sprint 3</a>
         <a href="#deep-dive">Technical Deep-Dive</a>
         <a href="#reflection">Self-Assessment</a>
-        <button class="print-btn" type="button" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
   </nav>
@@ -1288,13 +1302,13 @@
 
             <!-- Node 3: http request (Read InfluxDB 2.x) -->
             <g transform="translate(468, 28)">
-              <rect width="140" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
-              <rect width="26" height="40" rx="6" fill="#d6d68e" />
-              <text x="13" y="24" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4d4d26">REQ</text>
-              <text x="34" y="18" font-size="10.5" font-weight="700" fill="#1e293b">Read InfluxDB 2.x</text>
-              <text x="34" y="31" font-size="8.5" fill="#475569">POST /api/v2/query</text>
+              <rect width="144" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
+              <rect width="30" height="40" rx="6" fill="#d6d68e" />
+              <text x="16" y="24" text-anchor="middle" font-size="8" font-weight="700" fill="#4d4d26">REQ</text>
+              <text x="38" y="18" font-size="10.2" font-weight="700" fill="#1e293b">Read InfluxDB 2.x</text>
+              <text x="38" y="31" font-size="8.5" fill="#475569">POST /api/v2/query</text>
               <circle cx="0" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
-              <circle cx="140" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+              <circle cx="144" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
             </g>
 
             <!-- Node 4: function (Build history & coverage summaries) -->
@@ -1311,11 +1325,11 @@
 
             <!-- Node 5: http response -->
             <g transform="translate(822, 92)">
-              <rect width="142" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
-              <rect width="26" height="40" rx="6" fill="#d6d68e" />
-              <text x="13" y="24" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4d4d26">OUT</text>
-              <text x="34" y="18" font-size="10.2" font-weight="700" fill="#1e293b">Return history</text>
-              <text x="34" y="31" font-size="8.5" fill="#475569">HTTP JSON reply</text>
+              <rect width="144" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
+              <rect width="30" height="40" rx="6" fill="#d6d68e" />
+              <text x="16" y="24" text-anchor="middle" font-size="8" font-weight="700" fill="#4d4d26">OUT</text>
+              <text x="38" y="18" font-size="10.2" font-weight="700" fill="#1e293b">Return history</text>
+              <text x="38" y="31" font-size="8.5" fill="#475569">HTTP JSON reply</text>
               <circle cx="0" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
             </g>
 
@@ -1662,6 +1676,28 @@ DrawStateStrip(vh, r, busyTop);</code></pre>
         } catch (err) {}
       });
     });
+
+    // 4. Scroll Progress Bar & Active Nav Highlight
+    const progressEl = document.getElementById('scroll-progress');
+    const navItems = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+    const targets = navItems.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+    function onScroll() {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressEl && maxScroll > 0) {
+        progressEl.style.width = Math.min(100, (window.scrollY / maxScroll) * 100) + '%';
+      }
+      let currentId = 'overview';
+      const offset = window.scrollY + 120;
+      for (const el of targets) {
+        if (el.offsetParent !== null && el.offsetTop <= offset) {
+          currentId = el.id;
+        }
+      }
+      navItems.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + currentId));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
   </script>
 
 </body>
