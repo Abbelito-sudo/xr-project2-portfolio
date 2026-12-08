@@ -1228,8 +1228,119 @@
       <div class="card allow-split">
         <h3>How It Works: Key Design Mechanics &amp; Code Evidence</h3>
         <p>
-          <strong>1. Decoupled Read-Only Node-RED Flow (<code>SCRUM-70</code>):</strong> The history endpoint lives on its own Node-RED tab so deploying or tweaking historical queries can never interrupt live PLC acquisition. All sensitive configuration (<code>SIF405_HISTORY_INFLUX_TOKEN</code>, URL, org, bucket, and <code>SIF405_HISTORY_MAX_GAP_SECONDS</code>) is read from host environment variables rather than embedded in exported flow JSON. To avoid losing the machine's state at the very start of the window, the Flux query scans back by <code>maxAgeMs</code> (5 s) before <code>windowStart</code>.
+          <strong>1. Decoupled Read-Only Node-RED Flow (<code>SCRUM-70</code>):</strong> The history endpoint lives on its own Node-RED tab so deploying or tweaking historical queries can never interrupt live PLC acquisition. All sensitive configuration (<code>SIF405_HISTORY_INFLUX_TOKEN</code>, URL, org, bucket, and <code>SIF405_HISTORY_MAX_GAP_SECONDS</code>) is read from host environment variables rather than embedded in exported flow JSON. To avoid losing the machine's state at the very start of the window, the Flux query scans back by <code>maxAgeMs</code> (5 s) before <code>windowStart</code>. (<a href="assets/SIF-405%20history%20flow.json" target="_blank" rel="noopener">View exported flow JSON</a>)
         </p>
+
+        <!-- Authentic Node-RED Flow Canvas Diagram (exact 6 nodes & wires from SIF-405 history flow.json) -->
+        <div class="diagram-box" style="padding: 12px 14px; margin: 10px 0 12px; background: #fbfcfd;">
+          <div class="diagram-title" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span>Node-RED Tab: <code>SIF-405 History</code> (exact node topology from <code>SIF-405 history flow.json</code>)</span>
+            <span style="font-size:11px; font-weight:600; color:#64748b;">Read-only · 7 nodes · Catch-protected</span>
+          </div>
+          <svg viewBox="0 0 980 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Node-RED flow diagram for SIF-405 History tab">
+            <defs>
+              <pattern id="nr-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.6" />
+              </pattern>
+            </defs>
+            <!-- Canvas grid -->
+            <rect x="2" y="2" width="976" height="201" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+            <rect x="2" y="2" width="976" height="201" rx="8" fill="url(#nr-grid)" />
+
+            <!-- Wires (Node-RED Bezier style) -->
+            <!-- GET 405 history -> Validate -->
+            <path d="M 152 66 C 178 66, 178 66, 202 66" fill="none" stroke="#64748b" stroke-width="2.2" />
+            <!-- Validate out 1 (valid query) -> Read InfluxDB -->
+            <path d="M 412 58 C 440 58, 440 48, 468 48" fill="none" stroke="#0f766e" stroke-width="2.2" />
+            <!-- Validate out 2 (HTTP 400/503 reject) -> Return history JSON -->
+            <path d="M 412 76 C 530 76, 680 112, 822 112" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3" />
+            <!-- Read InfluxDB -> Build history summaries -->
+            <path d="M 608 48 C 630 48, 630 48, 648 48" fill="none" stroke="#0f766e" stroke-width="2.2" />
+            <!-- Build history summaries -> Return history JSON -->
+            <path d="M 800 48 C 814 48, 808 112, 822 112" fill="none" stroke="#0f4c81" stroke-width="2.2" />
+            <!-- Catch -> Return safe error -->
+            <path d="M 406 164 C 455 164, 465 164, 514 164" fill="none" stroke="#dc2626" stroke-width="2" />
+            <!-- Return safe error -> Return history JSON -->
+            <path d="M 664 164 C 745 164, 765 112, 822 112" fill="none" stroke="#dc2626" stroke-width="2" />
+
+            <!-- Node 1: http in -->
+            <g transform="translate(18, 46)">
+              <rect width="134" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
+              <rect width="26" height="40" rx="6" fill="#d6d68e" />
+              <text x="13" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#4d4d26">IN</text>
+              <text x="34" y="18" font-size="10.5" font-weight="700" fill="#1e293b">GET 405 history</text>
+              <text x="34" y="31" font-size="8.5" fill="#475569">/api/station/history</text>
+              <circle cx="134" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+            </g>
+
+            <!-- Node 2: function (Validate window & build Flux, 2 outputs) -->
+            <g transform="translate(202, 42)">
+              <rect width="210" height="48" rx="6" fill="#fdd0a2" stroke="#c2854b" stroke-width="1.3" />
+              <rect width="26" height="48" rx="6" fill="#f3b778" />
+              <text x="13" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#7c2d12">fn</text>
+              <text x="34" y="20" font-size="10.5" font-weight="700" fill="#1e293b">Validate window &amp; build query</text>
+              <text x="34" y="34" font-size="8.5" fill="#475569">minutes in {30,120} · env token · Flux</text>
+              <circle cx="0" cy="24" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+              <circle cx="210" cy="16" r="4" fill="#d9d9d9" stroke="#0f766e" stroke-width="1.2" />
+              <circle cx="210" cy="34" r="4" fill="#d9d9d9" stroke="#d97706" stroke-width="1.2" />
+            </g>
+            <text x="488" y="102" font-size="8.5" font-weight="600" fill="#b45309">400 / 503 early reject</text>
+
+            <!-- Node 3: http request (Read InfluxDB 2.x) -->
+            <g transform="translate(468, 28)">
+              <rect width="140" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
+              <rect width="26" height="40" rx="6" fill="#d6d68e" />
+              <text x="13" y="24" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4d4d26">REQ</text>
+              <text x="34" y="18" font-size="10.5" font-weight="700" fill="#1e293b">Read InfluxDB 2.x</text>
+              <text x="34" y="31" font-size="8.5" fill="#475569">POST /api/v2/query</text>
+              <circle cx="0" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+              <circle cx="140" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+            </g>
+
+            <!-- Node 4: function (Build history & coverage summaries) -->
+            <g transform="translate(648, 24)">
+              <rect width="152" height="48" rx="6" fill="#fdd0a2" stroke="#c2854b" stroke-width="1.3" />
+              <rect width="26" height="48" rx="6" fill="#f3b778" />
+              <text x="13" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#7c2d12">fn</text>
+              <text x="34" y="19" font-size="10" font-weight="700" fill="#1e293b">Build summaries</text>
+              <text x="34" y="31" font-size="8.3" fill="#475569">CSV -> gaps, bins</text>
+              <text x="34" y="42" font-size="8.3" fill="#475569">&amp; busyStarts JSON</text>
+              <circle cx="0" cy="24" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+              <circle cx="152" cy="24" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+            </g>
+
+            <!-- Node 5: http response -->
+            <g transform="translate(822, 92)">
+              <rect width="142" height="40" rx="6" fill="#e7e7ae" stroke="#999966" stroke-width="1.3" />
+              <rect width="26" height="40" rx="6" fill="#d6d68e" />
+              <text x="13" y="24" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4d4d26">OUT</text>
+              <text x="34" y="18" font-size="10.2" font-weight="700" fill="#1e293b">Return history</text>
+              <text x="34" y="31" font-size="8.5" fill="#475569">HTTP JSON reply</text>
+              <circle cx="0" cy="20" r="4" fill="#d9d9d9" stroke="#64748b" stroke-width="1.2" />
+            </g>
+
+            <!-- Node 6: catch -->
+            <g transform="translate(202, 144)">
+              <rect width="204" height="40" rx="6" fill="#e2d96e" stroke="#9e9532" stroke-width="1.3" />
+              <rect width="26" height="40" rx="6" fill="#cfc54f" />
+              <text x="13" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#423d0d">ERR</text>
+              <text x="34" y="18" font-size="10.2" font-weight="700" fill="#1e293b">Catch query/parser errors</text>
+              <text x="34" y="31" font-size="8.5" fill="#475569">Scoped to nodes 2, 3, 4</text>
+              <circle cx="204" cy="20" r="4" fill="#d9d9d9" stroke="#dc2626" stroke-width="1.2" />
+            </g>
+
+            <!-- Node 7: function (Return safe error) -->
+            <g transform="translate(514, 144)">
+              <rect width="150" height="40" rx="6" fill="#fdd0a2" stroke="#c2854b" stroke-width="1.3" />
+              <rect width="26" height="40" rx="6" fill="#f3b778" />
+              <text x="13" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#7c2d12">fn</text>
+              <text x="34" y="18" font-size="10.2" font-weight="700" fill="#1e293b">Return safe error</text>
+              <text x="34" y="31" font-size="8.5" fill="#475569">HTTP 502 JSON reply</text>
+              <circle cx="0" cy="20" r="4" fill="#d9d9d9" stroke="#dc2626" stroke-width="1.2" />
+              <circle cx="150" cy="20" r="4" fill="#d9d9d9" stroke="#dc2626" stroke-width="1.2" />
+            </g>
+          </svg>
+        </div>
 
         <div class="code-caption">
           <span>Node-RED · Gap-Aware State Integration &amp; Observed Busy Starts (SIF-405 history flow.json)</span>
