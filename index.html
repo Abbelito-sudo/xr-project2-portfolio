@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdullah Alnashef | Project 2 Portfolio (IPP 1) - Live Machine Data in XR</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --teal: #0f766e;
+      --teal-light: #ccfbf1;
+      --amber: #b45309;
+      --amber-light: #fef3c7;
+      --purple: #6d28d9;
+      --purple-light: #ede9fe;
+      --green: #15803d;
+      --green-light: #dcfce7;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--ink-muted); padding: 4px 2px; transition: color 0.15s ease; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .print-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .print-btn:hover { background: #0c3d69; transform: translateY(-1px); }
+
+    /* Layout Container */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 30px 24px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0f4c81 62%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 36px 36px 32px;
+      box-shadow: 0 12px 30px rgba(15, 76, 129, 0.16);
+      margin-bottom: 26px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 31px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 790px;
+      margin-bottom: 22px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.9);
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .hero-meta strong { color: #ffffff; }
+    .hero-meta a { color: #bae6fd; text-decoration: underline; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 40px;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      break-after: avoid;
+    }
+    .section-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .card p { margin-bottom: 10px; color: var(--ink-muted); }
+    .card p:last-child { margin-bottom: 0; }
+
+    /* Interactive Role Evolution Cards */
+    .evolution-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .evo-step {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+    }
+    .evo-step:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+      text-decoration: none;
+    }
+    .evo-step.s2 { border-top-color: var(--teal); }
+    .evo-step.s3 { border-top-color: var(--purple); }
+    .evo-sprint {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+    .evo-role {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .evo-desc { font-size: 13.5px; color: var(--ink-muted); }
+    .evo-jump {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .evo-step.s2 .evo-jump { color: var(--teal); }
+    .evo-step.s3 .evo-jump { color: var(--purple); }
+
+    /* Interactive Sprint Filter Bar */
+    .sprint-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .sprint-controls-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .sprint-group.hidden { display: none; }
+
+    /* Badges & Jira Chips */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .chip-jira {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .chip-jira:hover { background: #dbeafe; text-decoration: none; }
+    .chip-data { background: var(--teal-light); color: var(--teal); }
+    .chip-xr { background: var(--purple-light); color: var(--purple); }
+    .chip-pm { background: var(--amber-light); color: var(--amber); }
+    .chip-ok { background: var(--green-light); color: var(--green); }
+
+    /* Sprint Header inside Log */
+    .sprint-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 15px;
+      margin: 18px 0 12px;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+    .sprint-banner.s2 { border-left-color: var(--teal); }
+    .sprint-banner.s3 { border-left-color: var(--purple); }
+    .sprint-banner h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .sprint-meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Contribution Entry */
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      break-inside: avoid;
+    }
+    .entry-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .entry-body {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .cs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cs-box {
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .cs-challenge {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+    }
+    .cs-solution {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #14532d;
+    }
+    .cs-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .evidence-note {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .evidence-note strong { color: var(--ink); }
+
+    /* Figures & Interactive Lightbox */
+    .figure-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+      break-inside: avoid;
+    }
+    figure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+      break-inside: avoid;
+    }
+    .figure-grid figure { margin: 0; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+    figure img:hover { opacity: 0.93; }
+    figcaption {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+    }
+    figcaption strong { color: var(--ink); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1100px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-caption {
+      color: #e2e8f0;
+      font-size: 13.5px;
+      text-align: center;
+      max-width: 820px;
+    }
+
+    /* SVG Diagram Wrapper */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 16px 0;
+      box-shadow: var(--shadow);
+      break-inside: avoid;
+    }
+    .diagram-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Code Blocks */
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 9px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.2px;
+      line-height: 1.5;
+      margin: 6px 0 14px;
+      break-inside: avoid;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f4c81;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .code-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 12px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      break-after: avoid;
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .kw { color: #93c5fd; }
+    .str { color: #fcd34d; }
+    .cm { color: #94a3b8; font-style: italic; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      break-inside: avoid;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Lists */
+    ul.clean-list {
+      padding-left: 20px;
+      margin: 8px 0 12px;
+      color: var(--ink-muted);
+    }
+    ul.clean-list li { margin-bottom: 6px; font-size: 14px; }
+    ul.clean-list li strong { color: var(--ink); }
+
+    /* Two-column reflection */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Callouts */
+    .callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin: 12px 0;
+      font-size: 13.8px;
+      color: #1e3a8a;
+      break-inside: avoid;
+    }
+    .callout strong { color: #0f172a; }
+    .callout.teal {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      border-left-color: var(--teal);
+      color: #115e59;
+    }
+    .callout.neutral {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+      border-left-color: var(--ink-soft);
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media screen and (max-width: 780px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .evolution-grid, .cs-grid, .figure-grid, .two-col { grid-template-columns: 1fr; }
+      .hero { padding: 24px 20px; }
+      .hero h1 { font-size: 24px; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 11mm 11mm 13mm 11mm; }
+      body {
+        background: #ffffff;
+        font-size: 9.5pt;
+        line-height: 1.44;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .topbar, .sprint-controls, .evo-jump, .copy-btn, .lightbox { display: none !important; }
+      .sprint-group.hidden { display: block !important; }
+      .container { max-width: 100%; padding: 0; }
+      .hero { box-shadow: none; padding: 20px 22px; margin-bottom: 14px; }
+      .hero h1 { font-size: 20pt; }
+      .hero-subtitle { font-size: 10.5pt; margin-bottom: 12px; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+      .kpi-card { padding: 10px 12px; }
+      .kpi-value { font-size: 16pt; }
+      .evolution-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+      .evo-step { padding: 11px 13px; }
+      .cs-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .figure-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+      .two-col { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+      .card { padding: 14px 16px; margin-bottom: 12px; break-inside: avoid; }
+      .card.allow-split { break-inside: auto; }
+      .entry { padding: 13px 15px; margin-bottom: 10px; break-inside: avoid; }
+      .sprint-banner { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 13px; margin: 14px 0 9px; break-inside: avoid; break-after: avoid; }
+      .sprint-banner h3 { font-size: 11.2pt; }
+      .sprint-banner .sprint-meta { font-size: 8.8pt; white-space: nowrap; }
+      .kpi-card, .card, .entry, .evo-step, .diagram-box { box-shadow: none; }
+      .diagram-box { padding: 12px; margin: 10px 0; }
+      .page-break { break-before: page; page-break-before: always; }
+      section { margin-bottom: 18px; }
+      .section-header { margin-bottom: 12px; }
+      .section-header h2 { font-size: 15pt; }
+      h3 { break-after: avoid; }
+      table { font-size: 8.8pt; margin: 8px 0; }
+      th, td { padding: 7px 8px; }
+      pre { font-size: 8pt; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+      a[href^="http"]::after { content: ""; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        Abdullah Alnashef · Project 2 Portfolio (IPP 1)
+      </div>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#contributions">Contribution Log</a>
+        <a href="#sprint-1">Sprint 1</a>
+        <a href="#sprint-2">Sprint 2</a>
+        <a href="#sprint-3">Sprint 3</a>
+        <a href="#deep-dive">Technical Deep-Dive</a>
+        <a href="#reflection">Self-Assessment</a>
+        <button class="print-btn" type="button" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <header class="hero" id="overview">
+      <div class="hero-eyebrow">Individual Project Portfolio 1 · Sprints 1-3 (27 Oct - 7 Dec 2026)</div>
+      <h1>Live Industrial Machine Data in XR</h1>
+      <p class="hero-subtitle">
+        Building an end-to-end OPC UA -> Node-RED -> InfluxDB -> Unity standalone Meta Quest application for Uppsala University's
+        SIF-405 &amp; SIF-407 Learning Factory stations, covering Scrum leadership, cross-layer JSON APIs, and historical visualization.
+      </p>
+      <div class="hero-meta">
+        <span><strong>Author:</strong> Abdullah Alnashef</span>
+        <span><strong>Team:</strong> Group 5 (with Asanjitha, Eiríkur &amp; Ted)</span>
+        <span><strong>Course:</strong> Industrial Project with XR (1TS334 / 1TS361)</span>
+        <span><strong>Role:</strong> Scrum Master &amp; XR / Integration Developer</span>
+        <span><strong>Jira Space:</strong> <a href="https://xr2026-g5.atlassian.net/jira/software/projects/SCRUM/boards/1" target="_blank" rel="noopener">xr2026-g5.atlassian.net</a></span>
+      </div>
+    </header>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value">5/5 · 5/5</div>
+        <div class="kpi-label">Sprint 1 &amp; 2 Review Scores</div>
+        <div class="kpi-sub">Sprint 3 completed (31 SP)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">19 Tickets</div>
+        <div class="kpi-label">Jira Stories &amp; Subtasks Owned</div>
+        <div class="kpi-sub">Across Delivery, Data &amp; XR</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">2 Stations</div>
+        <div class="kpi-label">SIF-405 &amp; SIF-407 Live + History</div>
+        <div class="kpi-sub">12 live 407 signals + 405 history</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">17 / 17</div>
+        <div class="kpi-label">Automated Unit Checks Passing</div>
+        <div class="kpi-sub">Parser, KPIs, alarms &amp; history</div>
+      </div>
+    </div>
+
+    <!-- ARCHITECTURE OVERVIEW DIAGRAM -->
+    <div class="diagram-box">
+      <div class="diagram-title">System Pipeline &amp; My Cross-Layer Contributions (Sprints 1-3)</div>
+      <svg viewBox="0 0 980 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-end architecture diagram highlighting Abdullah's contributions">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+          </marker>
+          <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+          </marker>
+        </defs>
+
+        <rect x="8" y="10" width="536" height="230" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2" />
+        <text x="22" y="30" font-size="11" font-weight="700" fill="#0f766e" letter-spacing="0.6">DATA PIPELINE LAYER (LAB LAPTOP)</text>
+
+        <rect x="562" y="10" width="410" height="230" rx="12" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.2" />
+        <text x="576" y="30" font-size="11" font-weight="700" fill="#6d28d9" letter-spacing="0.6">XR APPLICATION LAYER (UNITY -> META QUEST)</text>
+
+        <!-- PLC Box -->
+        <rect x="22" y="54" width="142" height="92" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" />
+        <text x="93" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">SIF-405 &amp; SIF-407</text>
+        <text x="93" y="94" text-anchor="middle" font-size="11" fill="#475569">Siemens S7-1500 PLCs</text>
+        <text x="93" y="110" text-anchor="middle" font-size="10.5" fill="#475569">OPC UA Server</text>
+        <rect x="34" y="120" width="118" height="18" rx="4" fill="#ccfbf1" />
+        <text x="93" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">407 Discovery (SCRUM-46)</text>
+
+        <!-- Node-RED Live & History -->
+        <rect x="206" y="46" width="166" height="80" rx="9" fill="#ffffff" stroke="#0f4c81" stroke-width="1.8" />
+        <text x="289" y="67" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Node-RED Live API</text>
+        <text x="289" y="83" text-anchor="middle" font-size="10.5" fill="#475569">/api/station/live · /sif407</text>
+        <rect x="218" y="94" width="142" height="22" rx="4" fill="#e0f2fe" />
+        <text x="289" y="108" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f4c81">405 JSON &amp; 503 (SCRUM-37)</text>
+
+        <rect x="206" y="144" width="166" height="82" rx="9" fill="#0f4c81" stroke="#0f4c81" stroke-width="1.8" />
+        <text x="289" y="165" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">Node-RED History Proxy</text>
+        <text x="289" y="181" text-anchor="middle" font-size="10.5" fill="#bae6fd">/api/station/history?minutes=</text>
+        <text x="289" y="196" text-anchor="middle" font-size="10" fill="#e0f2fe">Env Token · Flux · Gap/Bins</text>
+        <rect x="220" y="203" width="138" height="16" rx="4" fill="#fef3c7" />
+        <text x="289" y="214" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Deep-Dive (SCRUM-70)</text>
+
+        <!-- InfluxDB -->
+        <rect x="404" y="88" width="126" height="84" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" />
+        <text x="467" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">InfluxDB v2</text>
+        <text x="467" y="129" text-anchor="middle" font-size="10.5" fill="#475569">Time-Series Store</text>
+        <text x="467" y="145" text-anchor="middle" font-size="10" fill="#475569">sif405 · sif407</text>
+        <text x="467" y="160" text-anchor="middle" font-size="9.5" fill="#0f766e" font-weight="600">Flux Query API (:8086)</text>
+
+        <!-- Unity Client & Parser -->
+        <rect x="578" y="48" width="174" height="178" rx="9" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8" />
+        <text x="665" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Unity Data Layer</text>
+        <text x="665" y="87" text-anchor="middle" font-size="10.5" fill="#475569">StationApiClient.cs</text>
+        <text x="665" y="103" text-anchor="middle" font-size="10.5" fill="#475569">StationResponseParser.cs</text>
+        <text x="665" y="119" text-anchor="middle" font-size="10.5" fill="#475569">DerivedMetrics &amp; AlarmTracker</text>
+        <text x="665" y="135" text-anchor="middle" font-size="10.5" fill="#475569">StationConfig (Saved IP)</text>
+        <rect x="590" y="150" width="150" height="22" rx="4" fill="#ede9fe" />
+        <text x="665" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d28d9">SCRUM-39 · 49 · 52 · 58 · 64</text>
+        <rect x="590" y="180" width="150" height="22" rx="4" fill="#dcfce7" />
+        <text x="665" y="194" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">17 Unit Tests (NUnit)</text>
+
+        <!-- Meta Quest UI -->
+        <rect x="786" y="48" width="172" height="178" rx="9" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.8" />
+        <text x="872" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Meta Quest App</text>
+        <text x="872" y="90" text-anchor="middle" font-size="10.5" fill="#e9d5ff">Standalone APK (Passthrough)</text>
+        <text x="872" y="114" text-anchor="middle" font-size="10.5" fill="#ffffff">• 405 &amp; 407 Live Panels</text>
+        <text x="872" y="131" text-anchor="middle" font-size="10.5" fill="#ffffff">• Live Alarm Notices</text>
+        <text x="872" y="148" text-anchor="middle" font-size="10.5" fill="#ffffff">• 405 History (30/120m)</text>
+        <text x="872" y="165" text-anchor="middle" font-size="10.5" fill="#ffffff">• SimpleLineGraph Mesh</text>
+        <rect x="802" y="182" width="140" height="22" rx="4" fill="#fef3c7" />
+        <text x="872" y="196" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">SCRUM-31 · 58 · 66 · 67</text>
+
+        <!-- Arrows -->
+        <line x1="164" y1="86" x2="204" y2="86" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+        <text x="184" y="79" text-anchor="middle" font-size="9" fill="#0f766e" font-weight="600">OPC UA</text>
+
+        <line x1="372" y1="98" x2="402" y2="112" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow-teal)" />
+        <text x="387" y="96" text-anchor="middle" font-size="8.5" fill="#0f766e">Write</text>
+
+        <line x1="404" y1="152" x2="374" y2="174" stroke="#0f4c81" stroke-width="1.8" marker-end="url(#arrow)" />
+        <text x="394" y="177" text-anchor="middle" font-size="8.5" fill="#0f4c81" font-weight="600">Flux</text>
+
+        <path d="M 372 72 L 548 72 L 548 92 L 576 92" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+        <path d="M 372 194 L 548 194 L 548 158 L 576 158" fill="none" stroke="#0f4c81" stroke-width="2" marker-end="url(#arrow)" />
+        <rect x="520" y="114" width="56" height="22" rx="4" fill="#0f172a" />
+        <text x="548" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">HTTP JSON</text>
+
+        <line x1="752" y1="136" x2="784" y2="136" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow)" />
+      </svg>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 1: CONTRIBUTION TRACKING (4 PTS)                           -->
+    <!-- ================================================================== -->
+    <section id="contributions" class="page-break">
+      <div class="section-header">
+        <h2>1. Individual Contribution Log (Sprints 1-3)</h2>
+        <span class="section-tag">Criterion 1 · 4 Points</span>
+      </div>
+
+      <!-- Clickable Role Evolution Cards -->
+      <div class="evolution-grid">
+        <a class="evo-step" href="#sprint-1" data-jump-sprint="1">
+          <div class="evo-sprint">Sprint 1 · 27 Oct - 9 Nov</div>
+          <div class="evo-role">Scrum Master &amp; Toolchain Setup</div>
+          <div class="evo-desc">Established the Jira Scrum workflow, epics, and sprint cadence while onboarding onto Unity, Node-RED, and InfluxDB.</div>
+          <span class="evo-jump">Jump to Sprint 1 -></span>
+        </a>
+        <a class="evo-step s2" href="#sprint-2" data-jump-sprint="2">
+          <div class="evo-sprint">Sprint 2 · 9 Nov - 20 Nov</div>
+          <div class="evo-role">Cross-Layer Integrator &amp; Live Quest</div>
+          <div class="evo-desc">Stepped into the data layer (405 live endpoint + 407 Prosys OPC UA discovery) and brought the first real PLC signal onto standalone Quest.</div>
+          <span class="evo-jump">Jump to Sprint 2 -></span>
+        </a>
+        <a class="evo-step s3" href="#sprint-3" data-jump-sprint="3">
+          <div class="evo-sprint">Sprint 3 · 20 Nov - 7 Dec</div>
+          <div class="evo-role">XR Lead &amp; History Bridge Architect</div>
+          <div class="evo-desc">Built the two-station Unity app (405 + 12-signal 407 + alarms) and authored the end-to-end Flux-to-Unity SIF-405 history pipeline.</div>
+          <span class="evo-jump">Jump to Sprint 3 -></span>
+        </a>
+      </div>
+
+      <!-- Interactive Filter Bar (hidden in PDF) -->
+      <div class="sprint-controls">
+        <span class="sprint-controls-label">Filter or jump through Sprints 1-3:</span>
+        <div class="filter-pills">
+          <button class="filter-pill active" type="button" data-filter="all">All Sprints</button>
+          <button class="filter-pill" type="button" data-filter="1">Sprint 1</button>
+          <button class="filter-pill" type="button" data-filter="2">Sprint 2</button>
+          <button class="filter-pill" type="button" data-filter="3">Sprint 3</button>
+        </div>
+      </div>
+
+      <!-- SPRINT 1 -->
+      <div class="sprint-group" id="sprint-1" data-sprint="1">
+        <div class="sprint-banner">
+          <h3>Sprint 1: End-to-End Thin Slice</h3>
+          <span class="sprint-meta">27 Oct - 9 Nov 2026 · Review Score: 5 / 5</span>
+        </div>
+
+        <div class="entry">
+          <div class="badges">
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-8" target="_blank">SCRUM-8</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-26" target="_blank">SCRUM-26</a>
+            <span class="chip chip-pm">Project &amp; Delivery</span>
+          </div>
+          <div class="entry-title">Set up Group 5 Jira Scrum space, epics, and Sprint 1 coordination</div>
+          <p class="entry-body">
+            As Group 5's Scrum Master, I created the team-managed Scrum space (<code>xr2026-g5</code>), invited all group members and the PO (Kaveh Amouzgar), structured the three required epics (<code>Data pipeline</code>, <code>XR app</code>, <code>Project &amp; delivery</code>), configured all four sprints with dates and goals, and scheduled our first team synchronization meeting once everyone completed toolchain onboarding.
+          </p>
+          <div class="cs-grid">
+            <div class="cs-box cs-challenge">
+              <span class="cs-label">Challenge</span>
+              At kick-off, early backlog items were loosely scoped and unassigned, which made workload visibility and sprint burndown tracking unclear for the team.
+            </div>
+            <div class="cs-box cs-solution">
+              <span class="cs-label">Solution</span>
+              Converted work into concrete, individually owned stories with explicit <code>Done when:</code> criteria and organized a dedicated kick-off check-in (<code>SCRUM-26</code>) so every member knew their exact Sprint 1 thin-slice deliverable.
+            </div>
+          </div>
+          <div class="evidence-note">
+            <strong>Evidence:</strong> Active Jira Scrum board &amp; Sprint 1 Report (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-8" target="_blank">SCRUM-8</a>, <a href="https://xr2026-g5.atlassian.net/browse/SCRUM-26" target="_blank">SCRUM-26</a>); Studium kick-off submission (29 Oct); <strong>5/5</strong> Sprint 1 Review grade.
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="badges">
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-22" target="_blank">SCRUM-22</a>
+            <span class="chip chip-xr">XR App</span>
+            <span class="chip chip-data">Data Pipeline</span>
+          </div>
+          <div class="entry-title">Full toolchain onboarding (Unity 6000 + Android Build, Node-RED, InfluxDB v2)</div>
+          <p class="entry-body">
+            Installed and verified the complete industrial XR toolchain locally: Unity with Android Build Support for Meta Quest, Node-RED, and InfluxDB v2. I also studied the <code>SIF400-XR-Student-Kit</code> architecture (<code>StationConfig</code>, <code>StationApiClient</code>, <code>StationPanelController</code>) so our thin slice could display mock Node-RED JSON on Quest.
+          </p>
+          <div class="cs-grid">
+            <div class="cs-box cs-challenge">
+              <span class="cs-label">Challenge</span>
+              Configuring Android HTTP cleartext permissions and Windows Defender Firewall inbound TCP port 1880 on university lab Wi-Fi (which Windows marks as Public) initially blocked Quest-to-laptop requests.
+            </div>
+            <div class="cs-box cs-solution">
+              <span class="cs-label">Solution</span>
+              Verified Unity Player Settings (<em>Allow downloads over HTTP = Always allowed</em>), opened an explicit Windows Firewall rule on port 1880 for the lab profile, and tested the endpoint in the Quest browser first before debugging inside Unity.
+            </div>
+          </div>
+          <div class="evidence-note">
+            <strong>Evidence:</strong> Working local Unity + Node-RED + InfluxDB installation (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-22" target="_blank">SCRUM-22</a>) and end-to-end Quest mock slice demonstrated live at Sprint 1 Review (9 Nov).
+          </div>
+        </div>
+      </div>
+
+      <!-- SPRINT 2 -->
+      <div class="sprint-group" id="sprint-2" data-sprint="2">
+        <div class="sprint-banner s2">
+          <h3>Sprint 2: Real Data Through the Pipeline</h3>
+          <span class="sprint-meta">9 Nov - 20 Nov 2026 · Review Score: 5 / 5 (PO: "Good job!")</span>
+        </div>
+
+        <div class="entry">
+          <div class="badges">
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-37" target="_blank">SCRUM-37</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-46" target="_blank">SCRUM-46</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-47" target="_blank">SCRUM-47</a>
+            <span class="chip chip-data">Data Pipeline</span>
+          </div>
+          <div class="entry-title">Published SIF-405 live JSON endpoint &amp; discovered all 12 SIF-407 OPC UA variables</div>
+          <p class="entry-body">
+            Stepped directly into the Data Pipeline layer in two ways: (1) built and documented the Node-RED <code>/api/station/live</code> endpoint (<code>SCRUM-37</code>) with sample payloads and explicit <code>HTTP 503</code> unavailable behavior so Eiríkur could build the Unity reader in parallel before our next lab slot; and (2) connected Prosys OPC UA Browser to SIF-407 in the lab (<code>SCRUM-46</code> / <code>SCRUM-47</code>), verifying and documenting 12 real machine signals across status (<code>MES_bBusy</code>, <code>MES_bAlarm</code>, <code>MES_iAlarmCode</code> 0/30/31), OEE timing/units (<code>MESPAOEE_*</code>), and electrical power (<code>MESPAEA_*</code>), which directly shaped Sprint 3's scope.
+          </p>
+          <div class="cs-grid">
+            <div class="cs-box cs-challenge">
+              <span class="cs-label">Challenge</span>
+              Unity development risked stalling while waiting for lab PLC access, and the vendor Excel sheet did not clearly indicate which SIF-407 OPC UA tags populated live values or what alarm codes 30 and 31 meant.
+            </div>
+            <div class="cs-box cs-solution">
+              <span class="cs-label">Solution</span>
+              Published a testable JSON contract + Node-RED export + setup notes on <code>SCRUM-37</code> (including edge cases: value <code>762</code>, value <code>0</code>, and <code>503</code> recovery), and watched SIF-407 live in Prosys on 12 Nov to confirm exact tag meanings before Sprint 3 planning.
+            </div>
+          </div>
+          <div class="evidence-note">
+            <strong>Evidence:</strong> Attached <code>SCRUM-37 Node-RED endpoint.json</code> &amp; <code>SCRUM-37 setup.txt</code> (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-37" target="_blank">SCRUM-37</a>); 12-variable Prosys OPC UA documentation comment posted 12 Nov (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-46" target="_blank">SCRUM-46</a>).
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="badges">
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-39" target="_blank">SCRUM-39</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-31" target="_blank">SCRUM-31</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-33" target="_blank">SCRUM-33</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-44" target="_blank">SCRUM-44</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-45" target="_blank">SCRUM-45</a>
+            <span class="chip chip-xr">XR App</span>
+            <span class="chip chip-pm">Project &amp; Delivery</span>
+          </div>
+          <div class="entry-title">Bound live SIF-405 readings + unavailable state in Unity &amp; demonstrated standalone on Quest</div>
+          <p class="entry-body">
+            Wired the parsed SIF-405 JSON response (<code>idle_time</code>, <code>busy</code>, UTC sample timestamp, and connection status) to the Unity World-Space panel with an editable in-app Server Address panel (no APK rebuild required when laptop DHCP IP changes). Deployed and demonstrated live SIF-405 data on standalone Meta Quest (<code>SCRUM-31</code>), and facilitated Sprint 2 planning, retrospective, and the Sprint 2 Summary PDF (<code>SCRUM-33</code> / <code>44</code> / <code>45</code>).
+          </p>
+          <div class="figure-grid">
+            <figure>
+              <img src="assets/sprint2-unity-62s.png" alt="Unity SIF-405 live panel showing 62s idle time and server address controls" />
+              <figcaption><strong>SCRUM-39 (16 Nov, 13:19:52 UTC):</strong> Live SIF-405 panel displaying <code>ONLINE</code>, <code>Idle time: 62 s</code>, <code>Not busy</code>, and editable IP <code>130.130.130.208:1880</code>.</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/sprint2-unity-72s.png" alt="Unity SIF-405 live panel updating to 72s idle time ten seconds later" />
+              <figcaption><strong>SCRUM-39 (16 Nov, 13:20:02 UTC):</strong> Confirmed live polling updates (<code>62 s -> 72 s</code>) with persisted headset server settings ("saved on this headset - no rebuild").</figcaption>
+            </figure>
+          </div>
+          <div class="cs-grid">
+            <div class="cs-box cs-challenge">
+              <span class="cs-label">Challenge</span>
+              When Node-RED stopped or returned HTTP 503, stale numbers risked misleading the operator into thinking the PLC was still reporting live values, and DHCP IP changes broke hardcoded test URLs.
+            </div>
+            <div class="cs-box cs-solution">
+              <span class="cs-label">Solution</span>
+              Added explicit staleness/unavailable visual fallback on the panel and persisted the editable server IP/port via <code>StationConfig</code> so changing hosts took seconds inside the headset.
+            </div>
+          </div>
+          <div class="evidence-note">
+            <strong>Evidence:</strong> Unity live captures above (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-39" target="_blank">SCRUM-39</a>); standalone Quest recording <code>com.DefaultCompany.MixedRealityTemplate-20261119-120538-0.mp4</code> &amp; <code>flows.json</code> (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-31" target="_blank">SCRUM-31</a>); <strong>5/5</strong> Sprint 2 Review.
+          </div>
+        </div>
+      </div>
+
+      <!-- SPRINT 3 -->
+      <div class="sprint-group" id="sprint-3" data-sprint="3">
+        <div class="sprint-banner s3">
+          <h3>Sprint 3: Meaningful Visualization &amp; Stretch Start</h3>
+          <span class="sprint-meta">20 Nov - 7 Dec 2026 · 31 SP Completed</span>
+        </div>
+
+        <div class="entry">
+          <div class="badges">
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-49" target="_blank">SCRUM-49</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-66" target="_blank">SCRUM-66</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-67" target="_blank">SCRUM-67</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-52" target="_blank">SCRUM-52</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-59" target="_blank">SCRUM-59</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-60" target="_blank">SCRUM-60</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-64" target="_blank">SCRUM-64</a>
+            <span class="chip chip-xr">XR App</span>
+          </div>
+          <div class="entry-title">Built unified two-station Unity XR app: live SIF-405, full 12-signal SIF-407, KPIs &amp; live alarms</div>
+          <p class="entry-body">
+            Designed and implemented the shared Quest dashboard architecture across <code>StationApiClient.cs</code>, <code>StationResponseParser.cs</code>, <code>DerivedMetrics.cs</code>, <code>AlarmTracker.cs</code>, and <code>StationPanelController.cs</code>. Operators switch seamlessly between SIF-405 and SIF-407 (with a Live/Mock toggle for offline rehearsal), view all 12 SIF-407 signals organized into <strong>Status</strong>, <strong>Production</strong>, and <strong>Power</strong> groups with derived KPIs (Availability %, Active Ratio %, Throughput units/hr, Apparent Power VA, Power Health), and receive live alarm banners plus a persistent cross-station active alarm badge even while viewing the other machine.
+          </p>
+          <div class="figure-grid">
+            <figure>
+              <img src="assets/sprint3-unity-405-live.png" alt="Sprint 3 Unity SIF-405 live panel with station switcher, Live/History tabs, derived status, and shared server address" />
+              <figcaption><strong>SCRUM-52 / 59 / 60 (SIF-405 Live):</strong> Shared station selector (405 / 407), Live/History sub-tabs, wait-state indicator, extra 405 signals, Mock test controls, and shared server address.</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/sprint3-unity-407-live.png" alt="Sprint 3 Unity SIF-407 live panel showing all 12 signals grouped into Status, Production and Power plus derived KPIs" />
+              <figcaption><strong>SCRUM-49 / 66 / 67 (SIF-407 Live):</strong> Full 12-signal view grouped into Status, Production &amp; Timing, and Power, plus derived KPIs (Availability 99.3%, Active Ratio 84.0%, Rate 274.4 u/h).</figcaption>
+            </figure>
+          </div>
+          <div class="cs-grid">
+            <div class="cs-box cs-challenge">
+              <span class="cs-label">Challenge</span>
+              Eiríkur's real SIF-407 Node-RED feed (<code>SCRUM-69</code>) returned per-reading timestamps inside a <code>readings[]</code> array (plus <code>source: "mock"</code> items) rather than a single root timestamp, and missing signals risked silently rendering as misleading zeroes.
+            </div>
+            <div class="cs-box cs-solution">
+              <span class="cs-label">Solution</span>
+              Extended <code>StationResponseParser.cs</code> to support all 3 JSON shapes, filter out mock-tagged items in Live mode, derive snapshot freshness from the newest reading timestamp, keep missing tags explicitly <code>null</code> (never 0), and verified all 12 real readings with 17 NUnit tests in <code>Sprint3UnitTests.cs</code>.
+            </div>
+          </div>
+          <div class="evidence-note">
+            <strong>Evidence:</strong> Unity scripts in <code>Assets/XRIndustrialStarter/Scripts/</code> (<code>StationPanelController.cs</code>, <code>StationResponseParser.cs</code>, <code>DerivedMetrics.cs</code>, <code>AlarmTracker.cs</code>), 17 passing NUnit tests (<code>Sprint3UnitTests.cs</code>), and Sprint 3 two-station Quest release recordings (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-62" target="_blank">SCRUM-62</a>).
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="badges">
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-58" target="_blank">SCRUM-58</a>
+            <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-70" target="_blank">SCRUM-70</a>
+            <span class="chip chip-data">Data Pipeline</span>
+            <span class="chip chip-xr">XR App</span>
+            <span class="chip chip-ok">Featured Deep-Dive</span>
+          </div>
+          <div class="entry-title">Authored SIF-405 end-to-end history pipeline: Node-RED Flux proxy + Unity segmented graph</div>
+          <p class="entry-body">
+            Built both halves of our historical query stretch goal: (1) an importable read-only Node-RED tab (<code>SIF-405 history flow.json</code>, attached to <code>SCRUM-70</code>) querying InfluxDB v2 with Flux, computing gap-aware busy/idle/unknown totals and observed busy starts, and serving clean JSON over <code>GET /api/station/history?minutes=30|120</code>; and (2) the Unity <code>HistoryPanelController.cs</code> + custom World-Space <code>SimpleLineGraph.cs</code> mesh chart (<code>SCRUM-58</code>) displaying both windows, KPI tiles, gap bands, and empty-window vs. error states. Independently verified by Ted on 7 Dec against real 12 Nov recorded lab data.
+          </p>
+          <div class="cs-grid">
+            <div class="cs-box cs-challenge">
+              <span class="cs-label">Challenge</span>
+              Lab laptops only record while connected, creating recording gaps. Naive queries either inflate idle time across missing hours or draw false straight lines bridging across gaps on the Quest chart. In addition, Unity's Editor license check blocked Editor play-testing on 4 Dec.
+            </div>
+            <div class="cs-box cs-solution">
+              <span class="cs-label">Solution</span>
+              Added a <code>maxGapSeconds = 5s</code> state-hold threshold that classifies unrecorded intervals as <code>unknown</code>, marks <code>breakBefore: true</code> on gap boundaries, and renders separate mesh segments + an amber state strip in <code>SimpleLineGraph.cs</code>. Validated Node-RED locally against simulated InfluxDB responses and compiled/ran 17 C# tests outside the Editor, followed by Ted's live InfluxDB check on 7 Dec.
+            </div>
+          </div>
+          <div class="evidence-note">
+            <strong>Evidence:</strong> <code>SIF-405 history flow.json</code>, <code>SIF-405 history setup.txt</code>, and Ted's real-data verification captures (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-70" target="_blank">SCRUM-70</a>); Unity <code>HistoryPanelController.cs</code> &amp; <code>SimpleLineGraph.cs</code> (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-58" target="_blank">SCRUM-58</a>). Full technical breakdown in Section 2 below.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 2: TECHNICAL DEEP-DIVE (3 PTS)                             -->
+    <!-- ================================================================== -->
+    <section id="deep-dive" class="page-break">
+      <div class="section-header">
+        <h2>2. Technical Contribution Deep-Dive: SIF-405 History Bridge</h2>
+        <span class="section-tag">Criterion 2 · 3 Points · Cross-Layer</span>
+      </div>
+
+      <div class="card">
+        <h3>Why This Contribution Matters (Connecting Data Layer &amp; XR App)</h3>
+        <p>
+          Although my primary focus in Sprint 3 was the Unity XR layer, delivering reliable historical visualization for SIF-405 required solving a cross-layer systems problem spanning <strong>InfluxDB v2</strong>, <strong>Node-RED</strong> (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-70" target="_blank">SCRUM-70</a>), and <strong>Unity / Meta Quest</strong> (<a href="https://xr2026-g5.atlassian.net/browse/SCRUM-58" target="_blank">SCRUM-58</a>).
+        </p>
+        <p>
+          In our Learning Factory setup, InfluxDB records 1 Hz samples of <code>busy</code> and <code>idle_time</code> only while a group laptop is running Node-RED on the lab network. An industrial operator looking at a 30- or 120-minute window in a headset needs three things at once: <strong>accurate busy/idle totals</strong> that never mislabel unrecorded time as "idle", a <strong>fast, legible World-Space chart</strong> that never bridges across missing data, and <strong>zero database secrets inside the Android APK</strong>.
+        </p>
+      </div>
+
+      <!-- SVG #2: History Proxy & Gap State Machine -->
+      <div class="diagram-box">
+        <div class="diagram-title">End-to-End SIF-405 History Pipeline &amp; Gap-Aware State Accounting</div>
+        <svg viewBox="0 0 980 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SIF-405 History Proxy and Unity SimpleLineGraph pipeline">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f4c81" />
+            </marker>
+          </defs>
+
+          <rect x="8" y="16" width="176" height="106" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" />
+          <text x="96" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">1. Validate &amp; Build Flux</text>
+          <text x="18" y="55" font-size="10" fill="#334155">• Allowlist minutes in {30, 120}</text>
+          <text x="18" y="70" font-size="10" fill="#334155">• Strict ISO-8601 UTC &amp;end=</text>
+          <text x="18" y="85" font-size="10" fill="#334155">• Token from env var (no leak)</text>
+          <text x="18" y="100" font-size="10" fill="#334155">• Lookback: start - maxGap</text>
+          <text x="18" y="114" font-size="9.5" font-weight="700" fill="#1d4ed8">HTTP 400 / 503 on bad input</text>
+
+          <rect x="206" y="16" width="150" height="106" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
+          <text x="281" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">2. InfluxDB v2 Query</text>
+          <text x="216" y="56" font-size="10" fill="#334155">POST /api/v2/query</text>
+          <text x="216" y="72" font-size="10" fill="#334155">bucket: station-data</text>
+          <text x="216" y="87" font-size="10" fill="#334155">signals: busy, idle_time</text>
+          <text x="216" y="102" font-size="10" fill="#334155">10 s timeout + Catch node</text>
+          <text x="216" y="114" font-size="9.5" font-weight="700" fill="#0f766e">Returns CSV -> HTTP 502 safe</text>
+
+          <rect x="378" y="16" width="218" height="106" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+          <text x="487" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">3. Gap-Aware Summarizer</text>
+          <text x="388" y="55" font-size="10" fill="#334155">• Hold state &lt;= 5 s (maxGapSeconds)</text>
+          <text x="388" y="70" font-size="10" fill="#334155">• Beyond 5 s -> explicit unknown</text>
+          <text x="388" y="85" font-size="10" fill="#334155">• Count only true 0->1 busy starts</text>
+          <text x="388" y="100" font-size="10" fill="#334155">• Cap chart &lt;= 300 bins + breakBefore</text>
+          <text x="388" y="114" font-size="9.5" font-weight="700" fill="#b45309">stateIntervals (&lt;=300) OR stateBins</text>
+
+          <rect x="618" y="16" width="166" height="106" rx="9" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+          <text x="701" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9">4. Unity Parser</text>
+          <text x="628" y="55" font-size="10" fill="#334155">StationResponseParser.cs</text>
+          <text x="628" y="70" font-size="10" fill="#334155">• Validates station &amp; window</text>
+          <text x="628" y="85" font-size="10" fill="#334155">• Splits segments on breakBefore</text>
+          <text x="628" y="100" font-size="10" fill="#334155">• Empty (hasData=false) != Error</text>
+          <text x="628" y="114" font-size="9.5" font-weight="700" fill="#6d28d9">Normalized [0..1] coords</text>
+
+          <rect x="806" y="16" width="166" height="106" rx="9" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" />
+          <text x="889" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5. Quest Mesh Chart</text>
+          <text x="816" y="55" font-size="10" fill="#cbd5e1">SimpleLineGraph.cs</text>
+          <text x="816" y="70" font-size="10" fill="#cbd5e1">• Custom MaskableGraphic</text>
+          <text x="816" y="85" font-size="10" fill="#cbd5e1">• Amber missing-data bands</text>
+          <text x="816" y="100" font-size="10" fill="#cbd5e1">• Disjoint line segments</text>
+          <text x="816" y="114" font-size="9.5" font-weight="700" fill="#5eead4">Bottom busy/idle/unknown bar</text>
+
+          <line x1="184" y1="69" x2="204" y2="69" stroke="#0f4c81" stroke-width="1.8" marker-end="url(#arr2)" />
+          <line x1="356" y1="69" x2="376" y2="69" stroke="#0f4c81" stroke-width="1.8" marker-end="url(#arr2)" />
+          <line x1="596" y1="69" x2="616" y2="69" stroke="#0f4c81" stroke-width="1.8" marker-end="url(#arr2)" />
+          <line x1="784" y1="69" x2="804" y2="69" stroke="#0f4c81" stroke-width="1.8" marker-end="url(#arr2)" />
+
+          <rect x="8" y="142" width="964" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="20" y="159" font-size="10.5" font-weight="700" fill="#0f172a">Example 30-min Window Breakdown (Verified Real Data, 12 Nov 12:05-12:35 UTC, Sum = 1800 s):</text>
+
+          <rect x="20" y="168" width="240" height="22" rx="3" fill="#94a3b8" />
+          <text x="140" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">IDLE (recorded pre-run)</text>
+
+          <rect x="262" y="168" width="120" height="22" rx="3" fill="#10b981" />
+          <text x="322" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">BUSY · 186.69 s (1 start)</text>
+
+          <rect x="384" y="168" width="440" height="22" rx="3" fill="#f59e0b" />
+          <text x="604" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">UNKNOWN / GAP · 997.46 s (laptop not recording, kept separate from idle)</text>
+
+          <rect x="826" y="168" width="120" height="22" rx="3" fill="#94a3b8" />
+          <text x="886" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">IDLE (post-run)</text>
+        </svg>
+      </div>
+
+      <!-- Implementation & Code Excerpts -->
+      <div class="card allow-split">
+        <h3>How It Works: Key Design Mechanics &amp; Code Evidence</h3>
+        <p>
+          <strong>1. Decoupled Read-Only Node-RED Flow (<code>SCRUM-70</code>):</strong> The history endpoint lives on its own Node-RED tab so deploying or tweaking historical queries can never interrupt live PLC acquisition. All sensitive configuration (<code>SIF405_HISTORY_INFLUX_TOKEN</code>, URL, org, bucket, and <code>SIF405_HISTORY_MAX_GAP_SECONDS</code>) is read from host environment variables rather than embedded in exported flow JSON. To avoid losing the machine's state at the very start of the window, the Flux query scans back by <code>maxAgeMs</code> (5 s) before <code>windowStart</code>.
+        </p>
+
+        <div class="code-caption">
+          <span>Node-RED · Gap-Aware State Integration &amp; Observed Busy Starts (SIF-405 history flow.json)</span>
+          <button class="copy-btn" type="button" data-copy="code-nodered">Copy</button>
+        </div>
+        <pre id="code-nodered"><code><span class="kw">for</span> (<span class="kw">const</span> [time, state] <span class="kw">of</span> [...busy.entries()].sort((a, b) =&gt; a[0] - b[0])) {
+    <span class="kw">if</span> (time &gt;= start) {
+        <span class="cm">// Hold last known state for at most maxAgeMs (5 s); classify anything beyond as unknown</span>
+        <span class="kw">const</span> knownUntil = Math.min(time, Math.max(cursor, prevTime + maxAgeMs));
+        addSegment(cursor, knownUntil, prevState);
+        addSegment(knownUntil, time, <span class="str">"unknown"</span>);
+
+        <span class="cm">// Count only observed 0 -&gt; 1 transitions within continuous coverage (ignore post-gap starts)</span>
+        <span class="kw">if</span> (prevState === <span class="str">"idle"</span> &amp;&amp; state === <span class="str">"busy"</span> &amp;&amp; time - prevTime &lt;= maxAgeMs) {
+            observedBusyStarts++;
+        }
+        cursor = time;
+    }
+    prevTime = time;
+    prevState = state;
+}</code></pre>
+
+        <p>
+          <strong>2. Bounded Payload &amp; Gap-Preserving Downsampling:</strong> A 120-minute window at 1 Hz can contain 7,200 rows. The Node-RED summarizer caps <code>idleSeries</code> to at most <strong>300 points</strong> while tracking an incrementing <code>idleSegment</code> counter whenever adjacent raw samples exceed <code>maxAgeMs</code>. The next emitted point is tagged with <code>breakBefore: true</code> so even downsampled series never draw a false line across a recording gap. Similarly, if state transitions exceed 300 intervals, the response switches automatically from exact <code>stateIntervals</code> to proportional <code>stateBins</code>.
+        </p>
+
+        <p>
+          <strong>3. Custom World-Space Chart in Unity (<code>SCRUM-58</code>):</strong> On the Quest side, <code>StationApiClient</code> reuses the saved <code>StationConfig</code> server address (and automatically invalidates cached history when switching server IP or Live/Mock mode). <code>StationResponseParser</code> validates station, window range, and <code>hasData</code>, separating an empty window (<em>"No data in this 30 min window"</em>) from a network/HTTP error before handing disjoint segments and gap bands to <code>SimpleLineGraph : MaskableGraphic</code>:
+        </p>
+
+        <div class="code-caption">
+          <span>Unity C# · Custom World-Space Segmented Mesh Chart (SimpleLineGraph.cs)</span>
+          <button class="copy-btn" type="button" data-copy="code-unity">Copy</button>
+        </div>
+        <pre id="code-unity"><code><span class="cm">// 1. Draw full-height amber gap bands so missing recording windows are visually unmistakable</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; _gapRanges.Count; i++) {
+    <span class="kw">float</span> x0 = r.xMin + Mathf.Clamp01(_gapRanges[i].x) * r.width;
+    <span class="kw">float</span> x1 = r.xMin + Mathf.Clamp01(_gapRanges[i].y) * r.width;
+    <span class="kw">if</span> (x1 &gt; x0) AddQuad(vh, x0, r.yMin, x1, r.yMax, gapBandColor);
+}
+<span class="cm">// 2. Render each contiguous idleSeries segment independently (never bridge across breakBefore)</span>
+<span class="kw">for</span> (<span class="kw">int</span> s = 0; s &lt; _segments.Count; s++) { <span class="cm">/* quad strip + optional translucent fill */</span> }
+<span class="cm">// 3. Stack busy / idle / unknown proportions in the bottom 10% timeline strip</span>
+DrawStateStrip(vh, r, busyTop);</code></pre>
+
+        <figure style="max-width: 760px; margin: 12px auto 4px;">
+          <img src="assets/sprint3-unity-405-history.png" alt="Sprint 3 Unity SIF-405 History panel showing 30/120 min selector, KPI tiles, segmented line graph with amber gap bands, and bottom state strip" />
+          <figcaption><strong>SCRUM-58 (Unity SIF-405 History UI):</strong> 30/120-minute window toggle, Busy/Idle/Starts/Missing-Gaps KPI tiles, and <code>SimpleLineGraph</code> rendering disjoint idle-time segments, amber gap bands, and the bottom busy/idle/unknown state strip (shown in Mock rehearsal mode).</figcaption>
+        </figure>
+      </div>
+
+      <!-- Alternatives Considered -->
+      <div class="card">
+        <h3>Design Alternatives Considered &amp; Trade-Offs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">Decision Point</th>
+              <th style="width: 27%;">Alternative Considered</th>
+              <th style="width: 24%;">Chosen Approach</th>
+              <th style="width: 27%;">Engineering Rationale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Database Access Architecture</strong></td>
+              <td>Query InfluxDB <code>:8086</code> directly from Unity C# via <code>UnityWebRequest</code>.</td>
+              <td>Node-RED read-only proxy on <code>:1880</code> returning pre-shaped JSON.</td>
+              <td>Avoids parsing InfluxDB's annotated CSV in C#, keeps the DB read token off the Quest APK (<code>SIF405_HISTORY_INFLUX_TOKEN</code>), and needs only one editable server address and one firewall port.</td>
+            </tr>
+            <tr>
+              <td><strong>Handling Missing Recording Windows</strong></td>
+              <td>Forward-fill last known state indefinitely across gaps (standard InfluxDB fill).</td>
+              <td>Hold state for <code>maxGapSeconds = 5 s</code>, then classify gaps as <code>unknown</code>.</td>
+              <td>Prevents false KPIs when the laptop was not recording; ensures <code>busy + idle + unknown === windowSeconds</code> and prevents false busy-start counts after gaps.</td>
+            </tr>
+            <tr>
+              <td><strong>Chart Data Granularity</strong></td>
+              <td>Send all raw 1 Hz samples (up to 7,200 points for 120 min) to Quest.</td>
+              <td>Server-side cap at &lt;=300 points with <code>breakBefore</code> flag + <code>stateBins</code> fallback.</td>
+              <td>Keeps HTTP payloads tiny and World-Space mesh rebuilds instant on mobile Quest hardware without hiding recording gaps.</td>
+            </tr>
+            <tr>
+              <td><strong>Unity Visualization Component</strong></td>
+              <td>Import a heavy third-party Unity charting asset from the Asset Store.</td>
+              <td>Custom <code>SimpleLineGraph : MaskableGraphic</code> (~250 lines).</td>
+              <td>Zero external dependencies, low draw-call footprint in VR passthrough, and exact control over disjoint gap segments and the stacked busy/idle/unknown strip.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Verification Evidence -->
+      <div class="card">
+        <h3>Verification Against Real Lab Data &amp; Automated Tests</h3>
+        <p>
+          Before lab deployment, I tested the Node-RED flow locally against simulated InfluxDB responses (both windows, gaps, empty results, invalid queries returning HTTP 400, and upstream failure returning HTTP 502/503) and verified the Unity parser, history controller, and live parsers with <strong>17 automated NUnit tests</strong> (<code>Sprint3UnitTests.cs</code>). On <strong>7 December</strong>, Ted independently deployed my flow on his laptop against real SIF-405 data recorded in the lab on 12 November, confirming exact agreement with raw machine timestamps:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Test Case (Real 12 Nov InfluxDB Data)</th>
+              <th>Busy (s)</th>
+              <th>Idle (s)</th>
+              <th>Unknown (s)</th>
+              <th>Exact Sum</th>
+              <th>Observed Starts / Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>?minutes=30&amp;end=2026-11-12T12:35:00Z</code></td>
+              <td>186.69 s</td>
+              <td>615.85 s</td>
+              <td>997.46 s</td>
+              <td><strong>1800.00 s</strong></td>
+              <td><code>1</code> (matches raw run <code>12:13:23-12:16:30 UTC</code>)</td>
+            </tr>
+            <tr>
+              <td><code>?minutes=120&amp;end=2026-11-12T12:35:00Z</code></td>
+              <td>186.69 s</td>
+              <td>768.72 s</td>
+              <td>6244.59 s</td>
+              <td><strong>7200.00 s</strong></td>
+              <td><code>1</code> (pre-recording hours isolated in <code>unknown</code>)</td>
+            </tr>
+            <tr>
+              <td><code>?minutes=30&amp;end=2026-11-10T12:00:00Z</code></td>
+              <td>0.00 s</td>
+              <td>0.00 s</td>
+              <td>1800.00 s</td>
+              <td><strong>1800.00 s</strong></td>
+              <td><code>hasData: false</code>, HTTP 200, empty array (no error)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="figure-grid">
+          <figure>
+            <img src="assets/sprint3-history-120m.png" alt="Browser response of 120-minute real SIF-405 history JSON" />
+            <figcaption><strong>SCRUM-70 Verification (120-min real data):</strong> Exact accounting (<code>busy: 186.69</code>, <code>idle: 768.722</code>, <code>unknown: 6244.588</code>, <code>observedBusyStarts: 1</code>) with timestamped <code>idleSeries</code>.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/sprint3-history-empty.png" alt="Browser response of empty 30-minute SIF-405 history window" />
+            <figcaption><strong>SCRUM-70 Verification (Empty window):</strong> Clean HTTP 200 with <code>hasData: false</code>, <code>unknownSeconds: 1800</code>, and single <code>unknown</code> interval, cleanly separated from server failure.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 3: SELF-ASSESSMENT & SPRINT 4 PLAN (3 PTS)                 -->
+    <!-- ================================================================== -->
+    <section id="reflection" class="page-break">
+      <div class="section-header">
+        <h2>3. Self-Assessment &amp; Concrete Sprint 4 Plan</h2>
+        <span class="section-tag">Criterion 3 · 3 Points</span>
+      </div>
+
+      <div class="two-col">
+        <div class="card" style="margin-bottom: 0;">
+          <h3>What Went Well &amp; Why</h3>
+          <ul class="clean-list">
+            <li><strong>Contract-first integration unblocked parallel work:</strong> Posting concrete sample JSON and error codes early (such as <code>SCRUM-37</code> and <code>SIF-405 history sample.json</code>) allowed Unity and Node-RED work to move forward off-campus instead of stalling between lab bookings.</li>
+            <li><strong>Scrum Master ownership &amp; Jira discipline:</strong> Writing clear, testable <code>Done when:</code> criteria and tracking real <code>Blocks</code> dependencies kept our board honest, drove <strong>5/5</strong> scores in Sprints 1 and 2, and received direct praise from the PO on how effectively we run Jira.</li>
+            <li><strong>Automated verification saved Sprint 3:</strong> Building <code>Sprint3UnitTests.cs</code> (17 checks) and local simulated-InfluxDB HTTP tests let me validate parsers, KPI math, and gap accounting even when the Unity Editor hit a license prompt and the lab server was unreachable.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <h3>What Was Difficult &amp; Why</h3>
+          <ul class="clean-list">
+            <li><strong>Fragmented server laptops caused late friction:</strong> Keeping SIF-405 flows/InfluxDB on one laptop and SIF-407 on another (plus a disabled 407 tab in an export) meant end-to-end verification had to be repeated across hosts instead of hitting one stable demo server.</li>
+            <li><strong>Data-heavy UI sacrificed spatial XR polish:</strong> In Sprint 3 I prioritized parsing all 12 SIF-407 signals, KPIs, alarms, and history accurately, which left the UI as a single floating 2D panel that could almost sit on a monitor. Kaveh's Sprint 3 review rightly pushed us to elevate visual graphics and true spatial anchoring.</li>
+            <li><strong>Making complex tasks unambiguous for teammates:</strong> Because history spans PLC recording, InfluxDB buckets, Flux queries, and Unity charts, I learned as Scrum Master that high-level ticket titles are not enough. Teammates only moved fast once I wrote concrete step-by-step setup notes and clear dependency handoffs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout teal">
+        <strong>What I learned as Scrum Master (Sprints 1-3):</strong>
+        <ul class="clean-list" style="margin-top: 6px; margin-bottom: 0; color: #115e59;">
+          <li><strong>Upfront planning beats chaotic meetings (Project 1 vs. Project 2):</strong> Spending extra time upfront to plan and break down tasks made our workflow far more effective than in Project 1. In Project 1, the whole group often met without knowing the exact next steps, only one or two people could work at a time, and everyone else ended up waiting or just talking. In Project 2, we meet far less often as a full group and instead hold focused 2- or 3-person sessions only when specific tasks require those teammates.</li>
+          <li><strong>Clear ownership &amp; dependency visibility:</strong> My first Sprint 1 plan was still too broad, so over Sprints 2 and 3 I learned to group people clearly by track (data pipeline vs. XR app), introduced a <code>Blocked</code> column with Jira dependency links after Sprint 2, and refined Sprint 4 with single-owner subtasks and explicit <em>"When Done, move from Blocked to To Do"</em> handoff links so no one guesses what they can start.</li>
+          <li><strong>End-to-end integration taught me the whole stack:</strong> Being Scrum Master also meant making sure everyone's parts actually connected together when we met in the lab and checking that the full flow held up. Even though I worked mainly in Unity/XR, reviewing and connecting my teammates' outputs gave me a solid working understanding of the OPC UA, Node-RED, and InfluxDB layers too.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Concrete Sprint 4 Action Plan (Grounded in Sprint 3 Review Feedback)</h3>
+        <p>
+          Directly following our Sprint 3 Review and PO feedback on 7 December, we restructured Jira for Sprint 4 (<code>7-18 Dec</code>) with balanced story-point ownership across all four developers, single-owner subtasks, and explicit <code>Blocked -> To Do</code> handoff instructions on every blocker ticket. My personal Sprint 4 plan addresses four key areas from the review:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Sprint 3 Feedback / Gap</th>
+              <th style="width: 16%;">My Sprint 4 Jira</th>
+              <th style="width: 38%;">Concrete Action I Will Execute</th>
+              <th style="width: 22%;">Measurable Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>"Improve UI graphics &amp; visual quality"</strong> (flat Sprint 3 prototype)</td>
+              <td>
+                <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-90" target="_blank">SCRUM-90</a><br/>
+                <code>91</code> · <code>92</code>
+              </td>
+              <td>Redesign Unity panel card styling, typography, icons, and ok/warn/alarm/offline color hierarchy for Quest passthrough contrast (<code>SCRUM-91</code>), then polish first-time-user affordances and reconnect states (<code>SCRUM-92</code>).</td>
+              <td>Visibly cleaner passthrough UI ready for zero-help first-time testing.</td>
+            </tr>
+            <tr>
+              <td><strong>Early usability feedback before final lock</strong> (Rob. &amp; Usability 7-8/8)</td>
+              <td>
+                <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-113" target="_blank">SCRUM-113</a><br/>
+                <code>114</code> · <code>115</code>
+              </td>
+              <td>Run a <strong>midway UI/graphics check</strong> in Mock mode with a tester outside Group 5 right after <code>SCRUM-91</code>, feeding their real readability and contrast findings straight into <code>SCRUM-92</code> before Ted's full live lab test (<code>SCRUM-93</code>).</td>
+              <td>Documented midway test notes + concrete UI iteration before 18 Dec.</td>
+            </tr>
+            <tr>
+              <td><strong>"Integrate Project 1 alarm guidance in Unity with graphics"</strong></td>
+              <td>
+                <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-97" target="_blank">SCRUM-97</a><br/>
+                <code>98</code> · <code>99</code> · <code>100</code>
+              </td>
+              <td>Translate our Project 1 operator alarm recovery procedure into crisp visual step graphics and an interactive alarm-triggered recovery guide in Unity (with a Mock alarm demo trigger and automatic reset when the live PLC alarm clears).</td>
+              <td>Working illustrated alarm-to-recovery guide demonstrated on Quest by 18 Dec.</td>
+            </tr>
+            <tr>
+              <td><strong>Clearer team coordination &amp; final-week roadmap</strong> (Sprint 4 Review 5/5)</td>
+              <td>
+                <a class="chip chip-jira" href="https://xr2026-g5.atlassian.net/browse/SCRUM-110" target="_blank">SCRUM-110</a><br/>
+                <code>111</code> · <code>112</code>
+              </td>
+              <td>As Scrum Master, keep the unified demo-server recording (<code>SCRUM-75</code>) and expanded 405/407 history (<code>SCRUM-79</code>) unblocked using our <code>Blocked</code> workflow and explicit handoff links, build the <code>19 Dec - 12 Jan</code> plan from user-test findings, and submit the Sprint 4 Summary PDF by 17 Dec.</td>
+              <td>On-time Sprint 4 Summary (17 Dec), realistic break/final-week roadmap &amp; 5/5 review.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Abdullah Alnashef</strong> · Uppsala University · Project 2 Individual Portfolio, <strong>Version 1 (IPP 1, Dec 2026)</strong>
+      </div>
+      <div>
+        <em>Planned IPP 2 extensions (Jan 2027):</em> Sprint 4 &amp; Final Weeks Log · IPP 1 Peer Feedback Response · Benefits, Limitations, System Requirements &amp; Ethics Stakeholder Matrix
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged screenshot preview">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Interactive Sprint Filter & Jump
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const sprintGroups = document.querySelectorAll('.sprint-group');
+
+    function setSprintFilter(val) {
+      filterPills.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === val));
+      sprintGroups.forEach(grp => {
+        grp.classList.toggle('hidden', val !== 'all' && grp.dataset.sprint !== val);
+      });
+    }
+
+    filterPills.forEach(btn => {
+      btn.addEventListener('click', () => setSprintFilter(btn.dataset.filter));
+    });
+
+    // Clicking a Sprint card in Role Evolution or top nav ensures the sprint is visible, then smooth-scrolls to it
+    document.querySelectorAll('[data-jump-sprint], .nav-links a[href^="#sprint-"]').forEach(link => {
+      link.addEventListener('click', () => {
+        setSprintFilter('all');
+      });
+    });
+
+    // 2. Click-to-Zoom Lightbox for Evidence Screenshots
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCap = document.getElementById('lightbox-caption');
+
+    document.querySelectorAll('figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        const cap = img.closest('figure')?.querySelector('figcaption');
+        lightboxCap.innerHTML = cap ? cap.innerHTML : img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+
+    // 3. Copy Code Buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const pre = document.getElementById(btn.dataset.copy);
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (err) {}
+      });
+    });
+  </script>
+
+</body>
+</html>

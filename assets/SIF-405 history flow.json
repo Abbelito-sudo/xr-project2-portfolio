@@ -1,0 +1,121 @@
+[
+  {
+    "id": "4050c00000000001",
+    "type": "tab",
+    "label": "SIF-405 History",
+    "disabled": false,
+    "info": "Read-only history. Set SIF405_HISTORY_INFLUX_TOKEN on the host. See the setup notes."
+  },
+  {
+    "id": "4050c00000000002",
+    "type": "http in",
+    "z": "4050c00000000001",
+    "name": "GET 405 history",
+    "url": "/api/station/history",
+    "method": "get",
+    "upload": false,
+    "x": 130,
+    "y": 120,
+    "wires": [
+      [
+        "4050c00000000003"
+      ]
+    ]
+  },
+  {
+    "id": "4050c00000000003",
+    "type": "function",
+    "z": "4050c00000000001",
+    "name": "Validate window and build raw query",
+    "func": "return (function prepareQuery() {\n    function reject(statusCode, error) {\n        msg.statusCode = statusCode;\n        msg.headers = { \"content-type\": \"application/json\" };\n        msg.payload = { station: \"SIF-405\", error };\n        return [null, msg];\n    }\n\n    const query = msg.req.query || {};\n    const minutes = query.minutes === undefined ? \"30\" : query.minutes;\n    if (minutes !== \"30\" && minutes !== \"120\") {\n        return reject(400, \"minutes must be 30 or 120\");\n    }\n    let end = Date.now();\n    if (query.end !== undefined) {\n        if (typeof query.end !== \"string\" ||\n            !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$/.test(query.end)) {\n            return reject(400, \"end must be an ISO 8601 UTC timestamp\");\n        }\n        end = Date.parse(query.end);\n        const [seconds, fraction = \"\"] = query.end.slice(0, -1).split(\".\");\n        if (!Number.isFinite(end) ||\n            new Date(end).toISOString() !== seconds + \".\" + fraction.padEnd(3, \"0\") + \"Z\") {\n            return reject(400, \"end must be an ISO 8601 UTC timestamp\");\n        }\n    }\n\n    const host = String(env.get(\"SIF405_HISTORY_INFLUX_URL\") || \"http://127.0.0.1:8086\").trim().replace(/\\/+$/, \"\");\n    const org = String(env.get(\"SIF405_HISTORY_INFLUX_ORG\") || \"Amj\");\n    const bucket = String(env.get(\"SIF405_HISTORY_INFLUX_BUCKET\") || \"station-data\");\n    const token = env.get(\"SIF405_HISTORY_INFLUX_TOKEN\");\n    const gapSeconds = Number(env.get(\"SIF405_HISTORY_MAX_GAP_SECONDS\") || 5);\n    if (!token || !/^https?:\\/\\/[^\\s/@?#]+(?:\\/[^\\s?#]*)?$/.test(host) ||\n        !Number.isInteger(gapSeconds) || gapSeconds < 1 || gapSeconds > 60) {\n        return reject(503, \"Configure the history server, InfluxDB read token, and gap interval\");\n    }\n\n    const start = end - Number(minutes) * 60000;\n    const window = { start, end, minutes: Number(minutes), maxAgeMs: gapSeconds * 1000 };\n    const scanStart = new Date(start - window.maxAgeMs).toISOString();\n    const scanEnd = new Date(end).toISOString();\n    const fluxString = value => JSON.stringify(value).replace(/\\$\\{/g, '\\\\${');\n    const flux = [\n        \"from(bucket: \" + fluxString(bucket) + \")\",\n        '  |> range(start: time(v: \"' + scanStart + '\"), stop: time(v: \"' + scanEnd + '\"))',\n        '  |> filter(fn: (r) => r._measurement == \"sif405\" and r.station == \"SIF-405\" and r._field == \"value\")',\n        '  |> filter(fn: (r) => r.signal == \"busy\" or r.signal == \"idle_time\")',\n        '  |> keep(columns: [\"signal\", \"_time\", \"_value\"])'\n    ].join(\"\\n\");\n\n    msg.historyWindow = window;\n    msg.url = host + \"/api/v2/query?org=\" + encodeURIComponent(org);\n    msg.followRedirects = false;\n    msg.requestTimeout = 10000;\n    msg.headers = {\n        \"Authorization\": \"Token \" + token,\n        \"Content-Type\": \"application/json\",\n        \"Accept\": \"application/csv\"\n    };\n    msg.payload = JSON.stringify({ query: flux, type: \"flux\", dialect: { header: true, annotations: [] } });\n    return [msg, null];\n})();",
+    "outputs": 2,
+    "x": 370,
+    "y": 120,
+    "wires": [
+      [
+        "4050c00000000004"
+      ],
+      [
+        "4050c00000000006"
+      ]
+    ]
+  },
+  {
+    "id": "4050c00000000004",
+    "type": "http request",
+    "z": "4050c00000000001",
+    "name": "Read InfluxDB 2.x",
+    "method": "POST",
+    "ret": "txt",
+    "url": "",
+    "paytoqs": "ignore",
+    "senderr": true,
+    "x": 620,
+    "y": 100,
+    "wires": [
+      [
+        "4050c00000000005"
+      ]
+    ]
+  },
+  {
+    "id": "4050c00000000005",
+    "type": "function",
+    "z": "4050c00000000001",
+    "name": "Build history and coverage summaries",
+    "func": "return (function summarizeHistory() {\n    const upstreamStatus = Number(msg.statusCode);\n    const csv = msg.payload;\n    msg.headers = { \"content-type\": \"application/json\" };\n    function fail() {\n        msg.statusCode = 502;\n        msg.payload = { station: \"SIF-405\", error: \"InfluxDB history query failed\" };\n        return msg;\n    }\n    if (upstreamStatus !== 200 || typeof csv !== \"string\") return fail();\n\n    function parseRow(line) {\n        return line.split(/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/)\n            .map(field => field.startsWith('\"') ? field.slice(1, -1).replace(/\"\"/g, '\"') : field);\n    }\n\n    const window = msg.historyWindow;\n    const { start, end, minutes, maxAgeMs } = window;\n    const busy = new Map();\n    const idle = new Map();\n    let columns;\n    for (const rawLine of csv.split(/\\r?\\n/)) {\n        const line = rawLine.replace(/^\\uFEFF/, \"\");\n        if (!line || line.startsWith(\"#\")) continue;\n        const fields = parseRow(line);\n        if (fields.includes(\"_time\") && fields.includes(\"_value\") && fields.includes(\"signal\")) {\n            columns = { t: fields.indexOf(\"_time\"), v: fields.indexOf(\"_value\"), s: fields.indexOf(\"signal\") };\n            continue;\n        }\n        if (!columns) return fail();\n        const time = Date.parse(fields[columns.t]);\n        if (!Number.isFinite(time) || time < start - maxAgeMs || time >= end) continue;\n        const value = fields[columns.v];\n        if (fields[columns.s] === \"busy\") {\n            const numeric = value && value.trim() ? Number(value) : NaN;\n            const next = numeric === 1 || value === \"true\" ? \"busy\"\n                : numeric === 0 || value === \"false\" ? \"idle\" : \"unknown\";\n            busy.set(time, busy.has(time) && busy.get(time) !== next ? \"unknown\" : next);\n        } else if (fields[columns.s] === \"idle_time\" && time >= start && value && value.trim()) {\n            const seconds = Number(value);\n            if (Number.isFinite(seconds) && seconds >= 0) idle.set(time, seconds);\n        }\n    }\n\n    const iso = time => new Date(time).toISOString();\n    const segments = [];\n    const durations = { busy: 0, idle: 0, unknown: 0 };\n    function addSegment(a, b, state) {\n        if (a >= b) return;\n        durations[state] += b - a;\n        const previous = segments[segments.length - 1];\n        if (previous && previous.state === state) previous.end = b;\n        else segments.push({ start: a, end: b, state });\n    }\n    let prevState = \"unknown\";\n    let prevTime = start - maxAgeMs - 1;\n    let cursor = start;\n    let observedBusyStarts = 0;\n    for (const [time, state] of [...busy.entries()].sort((a, b) => a[0] - b[0])) {\n        if (time >= start) {\n            const knownUntil = Math.min(time, Math.max(cursor, prevTime + maxAgeMs));\n            addSegment(cursor, knownUntil, prevState);\n            addSegment(knownUntil, time, \"unknown\");\n            if (prevState === \"idle\" && state === \"busy\" && time - prevTime <= maxAgeMs) {\n                observedBusyStarts++;\n            }\n            cursor = time;\n        }\n        prevTime = time;\n        prevState = state;\n    }\n    const knownUntil = Math.min(end, Math.max(cursor, prevTime + maxAgeMs));\n    addSegment(cursor, knownUntil, prevState);\n    addSegment(knownUntil, end, \"unknown\");\n\n    const chartLimit = 300;\n    const binWidth = (end - start) / chartLimit;\n    const idleBins = new Map();\n    let idleSegment = 0;\n    let previousIdleTime = start;\n    for (const [time, seconds] of [...idle.entries()].sort((a, b) => a[0] - b[0])) {\n        if (time - previousIdleTime > maxAgeMs) idleSegment++;\n        previousIdleTime = time;\n        const index = Math.min(chartLimit - 1, Math.floor((time - start) / binWidth));\n        idleBins.set(index, { time, seconds, idleSegment });\n    }\n    const idleSeries = [...idleBins.values()].map((row, i, rows) => ({\n        ts: iso(row.time),\n        seconds: row.seconds,\n        breakBefore: i > 0 && row.idleSegment !== rows[i - 1].idleSegment\n    }));\n    let stateIntervals = [];\n    let stateBins = [];\n    if (segments.length <= chartLimit) {\n        stateIntervals = segments.map(s => ({ start: iso(s.start), end: iso(s.end), state: s.state }));\n    } else {\n        let segmentIndex = 0;\n        for (let bin = 0; bin < chartLimit; bin++) {\n            const a = start + Math.round(binWidth * bin);\n            const b = start + Math.round(binWidth * (bin + 1));\n            const totals = { busy: 0, idle: 0, unknown: 0 };\n            while (segmentIndex < segments.length && segments[segmentIndex].start < b) {\n                const s = segments[segmentIndex];\n                totals[s.state] += Math.min(s.end, b) - Math.max(s.start, a);\n                if (s.end > b) break;\n                segmentIndex++;\n            }\n            stateBins.push({ start: iso(a), end: iso(b), busySeconds: totals.busy / 1000,\n                idleSeconds: totals.idle / 1000, unknownSeconds: totals.unknown / 1000 });\n        }\n    }\n    msg.statusCode = 200;\n    msg.payload = {\n        station: \"SIF-405\",\n        minutes,\n        windowStart: iso(start),\n        windowEnd: iso(end),\n        maxGapSeconds: maxAgeMs / 1000,\n        hasData: durations.busy + durations.idle > 0 || idleSeries.length > 0,\n        summary: {\n            busySeconds: durations.busy / 1000,\n            idleSeconds: durations.idle / 1000,\n            unknownSeconds: durations.unknown / 1000,\n            observedBusyStarts\n        },\n        idleSeries,\n        stateIntervals,\n        stateBins\n    };\n    return msg;\n})();",
+    "outputs": 1,
+    "x": 880,
+    "y": 100,
+    "wires": [
+      [
+        "4050c00000000006"
+      ]
+    ]
+  },
+  {
+    "id": "4050c00000000006",
+    "type": "http response",
+    "z": "4050c00000000001",
+    "name": "Return history JSON",
+    "statusCode": "",
+    "headers": {},
+    "x": 1130,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "4050c00000000007",
+    "type": "catch",
+    "z": "4050c00000000001",
+    "name": "Catch query or parser errors",
+    "scope": [
+      "4050c00000000003",
+      "4050c00000000004",
+      "4050c00000000005"
+    ],
+    "uncaught": false,
+    "x": 350,
+    "y": 240,
+    "wires": [
+      [
+        "4050c00000000008"
+      ]
+    ]
+  },
+  {
+    "id": "4050c00000000008",
+    "type": "function",
+    "z": "4050c00000000001",
+    "name": "Return safe error",
+    "func": "return (function respondToError() {\n    msg.statusCode = 502;\n    msg.headers = { \"content-type\": \"application/json\" };\n    msg.payload = { station: \"SIF-405\", error: \"InfluxDB history query could not be completed\" };\n    return msg;\n})();",
+    "outputs": 1,
+    "x": 670,
+    "y": 240,
+    "wires": [
+      [
+        "4050c00000000006"
+      ]
+    ]
+  }
+]

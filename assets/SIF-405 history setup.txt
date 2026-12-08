@@ -1,0 +1,51 @@
+SIF-405 HISTORY — Node-RED setup and Unity handoff
+
+1. On the Node-RED host that serves the 405 live feed, set
+   SIF405_HISTORY_INFLUX_TOKEN in its runtime environment to a token with
+   read access to the existing 405 bucket. Keep the token on the server.
+   The flow uses InfluxDB 2.x and defaults to these settings from Asan’s export:
+
+     SIF405_HISTORY_INFLUX_URL     http://127.0.0.1:8086
+     SIF405_HISTORY_INFLUX_ORG     Amj
+     SIF405_HISTORY_INFLUX_BUCKET  station-data
+
+   Override these environment variables if the server uses different settings.
+   Restart Node-RED if needed so its process sees new environment variables.
+
+2. Import “SIF-405 history flow.json” as a new tab and deploy it. It adds
+   GET /api/station/history. It reads measurement sif405, field value, station
+   tag SIF-405, and signal tags busy and idle_time. The live routes and machine
+   acquisition are separate.
+
+3. Test both windows from the network the Quest uses:
+
+     GET /api/station/history?minutes=30
+     GET /api/station/history?minutes=120
+
+   With no end parameter, these are rolling windows. To test against the lab
+   recording from 30 November, try this if the source readings are still stored:
+
+     GET /api/station/history?minutes=30&end=2026-11-30T12:50:27.434Z
+
+   A window with no readings returns HTTP 200, hasData=false and the whole
+   window as unknown. An unavailable InfluxDB returns HTTP 502 or 503.
+
+4. In Unity, select LIVE, then open 405 → History and try both windows. The
+   screen uses the saved Node-RED address and shows:
+   - idleSeries: timestamped idle time in seconds. breakBefore marks a gap in
+     the original idle samples, even if chart downsampling hides the gap.
+   - stateIntervals: busy, idle and unknown intervals.
+   - stateBins: an alternative with durations per bin when more than 300
+     intervals would be needed. Either stateIntervals or stateBins is populated.
+   - summary: busySeconds, idleSeconds, unknownSeconds, observedBusyStarts.
+
+   “Observed busy starts” counts only 0 → 1 transitions visible in the original
+   readings. A run that was already busy at the start of the window, or first
+   appears busy after a gap, does not count as a new start. State is held for
+   up to five seconds after each sample. You can set SIF405_HISTORY_MAX_GAP_SECONDS
+   to match the actual recording cadence if it differs from Asan’s one-second poll.
+
+“SIF-405 history sample.json” is synthetic data for wiring and testing Unity.
+The flow was tested locally in Node-RED against a simulated InfluxDB response
+for both windows, empty data, gaps, invalid inputs and upstream errors. The last
+check is to compare replies against the real InfluxDB and load them on Quest.
