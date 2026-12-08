@@ -957,6 +957,10 @@
           <p class="entry-body">
             As Group 5's Scrum Master, I created the team-managed Scrum space (<code>xr2026-g5</code>), invited all group members and the PO (Kaveh Amouzgar), structured the three required epics (<code>Data pipeline</code>, <code>XR app</code>, <code>Project &amp; delivery</code>), configured all four sprints with dates and goals, and scheduled our first team synchronization meeting once everyone completed toolchain onboarding.
           </p>
+          <figure style="margin: 10px 0 12px;">
+            <img src="assets/sprint1-jira-summary.png" alt="Jira Summary view showing Team workload and Epic progress across SCRUM-5, SCRUM-6, and SCRUM-7" />
+            <figcaption><strong>Jira Space Summary (SCRUM-8):</strong> Team workload distribution (Abdullah Alnashef at 29% across Sprints 1-3 + Sprint 4 setup) and live Epic progress across all three epics (<code>SCRUM-5 Data pipeline</code>, <code>SCRUM-6 XR app</code>, <code>SCRUM-7 Project &amp; delivery</code>).</figcaption>
+          </figure>
           <div class="cs-grid">
             <div class="cs-box cs-challenge">
               <span class="cs-label">Challenge</span>
@@ -1014,8 +1018,34 @@
           </div>
           <div class="entry-title">Published SIF-405 live JSON endpoint &amp; discovered all 12 SIF-407 OPC UA variables</div>
           <p class="entry-body">
-            Stepped directly into the Data Pipeline layer in two ways: (1) built and documented the Node-RED <code>/api/station/live</code> endpoint (<code>SCRUM-37</code>) with sample payloads and explicit <code>HTTP 503</code> unavailable behavior so Eiríkur could build the Unity reader in parallel before our next lab slot; and (2) connected Prosys OPC UA Browser to SIF-407 in the lab (<code>SCRUM-46</code> / <code>SCRUM-47</code>), verifying and documenting 12 real machine signals across status (<code>MES_bBusy</code>, <code>MES_bAlarm</code>, <code>MES_iAlarmCode</code> 0/30/31), OEE timing/units (<code>MESPAOEE_*</code>), and electrical power (<code>MESPAEA_*</code>), which directly shaped Sprint 3's scope.
+            Stepped directly into the Data Pipeline layer in two ways: (1) built and documented the Node-RED <code>/api/station/live</code> endpoint (<code>SCRUM-37</code>) with sample payloads and explicit <code>HTTP 503</code> unavailable behavior so Eiríkur could build the Unity reader in parallel before our next lab slot; and (2) connected Prosys OPC UA Browser to SIF-407 in the lab (<code>SCRUM-46</code> / <code>SCRUM-47</code>), verifying and documenting 12 real machine signals that directly shaped Sprint 3's scope:
           </p>
+          <table style="margin: 8px 0 12px;">
+            <thead>
+              <tr>
+                <th style="width: 18%;">Signal Group</th>
+                <th style="width: 48%;">Verified SIF-407 OPC UA Tags (Prosys, 12 Nov)</th>
+                <th style="width: 34%;">Documented Meaning / Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Status &amp; Alarms</strong></td>
+                <td><code>MES_bBusy</code>, <code>MES_bAlarm</code>, <code>MES_iAlarmCode</code></td>
+                <td>Alarm codes decoded: <code>0</code> = error free, <code>30</code> = ramp full, <code>31</code> = empty pallet bin.</td>
+              </tr>
+              <tr>
+                <td><strong>OEE &amp; Production</strong></td>
+                <td><code>MESPAOEE_uiTotalUnits</code>, <code>udiCycleTime</code>, <code>udiBusyTime</code>, <code>udiIdleTime</code>, <code>udiAlarmTime</code></td>
+                <td>Cumulative cycle/runtime, last-cycle busy &amp; idle durations, live alarm duration, and total processed units.</td>
+              </tr>
+              <tr>
+                <td><strong>Electrical Power</strong></td>
+                <td><code>MESPAEA_rActivePower</code>, <code>rCurrent</code>, <code>rVoltage</code>, <code>rPowerFactor</code></td>
+                <td>Used in Sprint 3 to compute Apparent Power (V*I) and Power Health indicators in Unity.</td>
+              </tr>
+            </tbody>
+          </table>
           <div class="cs-grid">
             <div class="cs-box cs-challenge">
               <span class="cs-label">Challenge</span>
@@ -1096,13 +1126,24 @@
           <div class="figure-grid">
             <figure>
               <img src="assets/sprint3-unity-405-live.png" alt="Sprint 3 Unity SIF-405 live panel with station switcher, Live/History tabs, derived status, and shared server address" />
-              <figcaption><strong>SCRUM-52 / 59 / 60 (SIF-405 Live):</strong> Shared station selector (405 / 407), Live/History sub-tabs, wait-state indicator, extra 405 signals, Mock test controls, and shared server address.</figcaption>
+              <figcaption><strong>SCRUM-52 / 59 / 60 (SIF-405 Live View, captured in Mock mode):</strong> Shared station selector (405 / 407), Live/History tabs, wait-state KPI, extra 405 slots, and shared server IP (verified live on Quest in <code>SCRUM-62</code>).</figcaption>
             </figure>
             <figure>
               <img src="assets/sprint3-unity-407-live.png" alt="Sprint 3 Unity SIF-407 live panel showing all 12 signals grouped into Status, Production and Power plus derived KPIs" />
-              <figcaption><strong>SCRUM-49 / 66 / 67 (SIF-407 Live):</strong> Full 12-signal view grouped into Status, Production &amp; Timing, and Power, plus derived KPIs (Availability 99.3%, Active Ratio 84.0%, Rate 274.4 u/h).</figcaption>
+              <figcaption><strong>SCRUM-49 / 66 / 67 (SIF-407 12-Signal View, captured in Mock mode):</strong> Full 12-signal layout matching Eiríkur's live payload across Status, Production, and Power + derived KPIs (verified live on Quest in <code>SCRUM-62</code>).</figcaption>
             </figure>
           </div>
+          <div class="code-caption">
+            <span>Automated Parser Check (Sprint3UnitTests.cs · 1 of 17 NUnit tests verifying live SIF-407 payload &amp; mock filtering)</span>
+            <button class="copy-btn" type="button" data-copy="code-unit">Copy</button>
+          </div>
+          <pre id="code-unit"><code>[Test] <span class="kw">public void</span> Parse407ReadingsArray_UsesLiveSignalNamesAndNewestReadingTime() {
+    <span class="cm">// Live SIF-407 payload with per-reading timestamps + a mock-tagged alarm that must be ignored</span>
+    <span class="kw">var</span> snap = StationResponseParser.ParseLiveResponse(json407Readings, StationId.SIF407);
+    Assert.AreEqual(2, snap.readings.Count);                      <span class="cm">// ignores source:"mock" &amp; untimestamped row</span>
+    Assert.AreEqual(<span class="str">"2026-11-26T13:41:54.004Z"</span>, snap.ts);         <span class="cm">// derives freshness from newest reading</span>
+    Assert.AreEqual(<span class="str">"W"</span>, snap.Find(SignalCatalog.ActivePower).unit);
+}</code></pre>
           <div class="cs-grid">
             <div class="cs-box cs-challenge">
               <span class="cs-label">Challenge</span>
